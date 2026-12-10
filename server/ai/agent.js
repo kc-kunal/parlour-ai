@@ -8,7 +8,21 @@ import { toolDeclarations } from './toolDeclarations.js';
 import { executeTool } from './tools.js';
 
 const MAX_TOOL_LOOPS = 5;
+const FALLBACK_MODEL = 'gemini-3.5-flash';
 const FALLBACK_REPLY = 'Maaf kijiye, abhi thoda technical issue aa raha hai. Didi aapko jaldi call back karengi 🙏';
+
+// Primary Gemini model busy hone par fallback Flash model se retry karta hai
+async function generateWithRetry(ai, requestBody) {
+  try {
+    return await ai.models.generateContent({ model: config.geminiModel, ...requestBody });
+  } catch (error) {
+    const msg = String(error?.message || '');
+    if ((msg.includes('503') || msg.includes('429') || msg.includes('UNAVAILABLE')) && config.geminiModel !== FALLBACK_MODEL) {
+      return await ai.models.generateContent({ model: FALLBACK_MODEL, ...requestBody });
+    }
+    throw error;
+  }
+}
 
 // Phone ke last 10 messages laata hai (JS me sort karke composite index avoid karta hai)
 async function loadRecentMessages(phone) {
@@ -62,8 +76,7 @@ export async function runParlourAgent({ phone, name, message }) {
 
     // Tool calls ko max 5 loops tak resolve karta hai
     for (let step = 0; step < MAX_TOOL_LOOPS; step += 1) {
-      const response = await ai.models.generateContent({
-        model: config.geminiModel,
+      const response = await generateWithRetry(ai, {
         contents,
         config: { systemInstruction, tools: [{ functionDeclarations: toolDeclarations }] },
       });

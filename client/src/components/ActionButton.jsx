@@ -24,7 +24,7 @@ export default function ActionButton({
       disabled={disabled}
       className={`min-h-[48px] px-4 py-3 rounded-2xl font-medium text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-50 ${variantClasses[variant]} ${className}`}
     >
-      {Icon && <Icon className="w-5 h-5 shrink-0" />}
+      {Icon && <Icon aria-hidden="true" className="w-5 h-5 shrink-0" />}
       <span>{label}</span>
     </button>
   );

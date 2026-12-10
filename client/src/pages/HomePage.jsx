@@ -117,7 +117,7 @@ export default function HomePage({ customer, settings, settingsLoading }) {
               >
                 <span className="text-xs font-semibold text-text leading-snug">{service.name}</span>
                 <span className="text-xs font-medium text-primary flex items-center gap-1">
-                  <CalendarPlus className="w-3.5 h-3.5" />
+                  <CalendarPlus aria-hidden="true" className="w-3.5 h-3.5" />
                   <span>₹{service.price}</span>
                 </span>
               </button>

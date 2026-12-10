@@ -18,6 +18,7 @@ router.get('/health', async (req, res) => {
       hasGeminiKey: Boolean(config.geminiApiKey),
     });
   } catch (error) {
+    console.error('Firestore health check error:', error.message);
     res.status(500).json({ ok: false, error: 'Firestore health check fail ho gaya' });
   }
 });

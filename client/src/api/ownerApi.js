@@ -1,4 +1,5 @@
 // Owner dashboard ke liye protected API calls aur sessionStorage PIN helpers
+import { buildApiUrl, parseApiJson } from './parlourApi';
 
 const OWNER_PIN_KEY = 'owner_pin';
 
@@ -31,7 +32,7 @@ export function clearOwnerPin() {
 
 // x-owner-pin header ke saath protected request bhejta hai
 async function ownerFetch(url, pin, options = {}) {
-  const response = await fetch(url, {
+  const response = await fetch(buildApiUrl(url), {
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -39,23 +40,23 @@ async function ownerFetch(url, pin, options = {}) {
       ...(options.headers || {}),
     },
   });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const err = new Error(data.error || 'Request fail ho gayi');
-    err.status = response.status;
-    throw err;
+  try {
+    return await parseApiJson(response, 'Request fail ho gayi');
+  } catch (error) {
+    error.status = response.status;
+    throw error;
   }
-  return data;
 }
 
 // Owner PIN verify karta hai
 export async function ownerLogin(pin) {
-  const response = await fetch('/api/owner/login', {
+  const response = await fetch(buildApiUrl('/api/owner/login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ pin }),
   });
-  return response.ok;
+  const contentType = response.headers.get('content-type') || '';
+  return response.ok && contentType.includes('application/json');
 }
 
 export const fetchOwnerSummary = (pin) => ownerFetch('/api/owner/summary', pin);

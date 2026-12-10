@@ -98,7 +98,7 @@ export default function ChatPage({ customer }) {
           <div key={index} className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {msg.role === 'assistant' && (
               <div className="w-7 h-7 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0">
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
               </div>
             )}
             <div
@@ -119,7 +119,7 @@ export default function ChatPage({ customer }) {
         {isSending && (
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-full bg-primary-light text-primary flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
             </div>
             <div className="rounded-2xl bg-white border border-pink-100 px-4 py-3 shadow-soft flex gap-1.5">
               <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" />
@@ -143,7 +143,7 @@ export default function ChatPage({ customer }) {
               disabled={isSending}
               className="min-h-[48px] px-3 rounded-2xl bg-white border border-pink-100 text-xs font-medium text-text shrink-0 flex items-center gap-1.5 shadow-soft"
             >
-              <Icon className="w-3.5 h-3.5 text-primary" />
+              <Icon aria-hidden="true" className="w-3.5 h-3.5 text-primary" />
               <span>{chip.label}</span>
             </button>
           );
@@ -176,7 +176,7 @@ export default function ChatPage({ customer }) {
                 : 'bg-primary-light text-primary'
             }`}
           >
-            {voiceState === 'listening' ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            {voiceState === 'listening' ? <MicOff aria-hidden="true" className="w-4 h-4" /> : <Mic aria-hidden="true" className="w-4 h-4" />}
             <span>{voiceState === 'listening' ? 'Stop' : 'Mic'}</span>
           </button>
         )}

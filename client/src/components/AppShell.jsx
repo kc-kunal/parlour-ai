@@ -10,7 +10,7 @@ export default function AppShell({ parlourName, isOpenNow, children }) {
         <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-pink-100 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-primary-light text-primary flex items-center justify-center">
-              <Sparkles className="w-5 h-5" />
+              <Sparkles aria-hidden="true" className="w-5 h-5" />
             </div>
             <div>
               <h1 className="text-base font-semibold text-text leading-tight">{parlourName}</h1>

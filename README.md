@@ -57,3 +57,7 @@ Mobile-first AI receptionist, appointment booking PWA, and owner dashboard for I
    - `PARLOUR_NAME=Glow Parlour AI`
    - `VITE_APP_NAME=Glow Parlour AI`
 5. Deploy! Express listens on `process.env.PORT`, serves `client/dist`, and returns `index.html` for `/owner`, `/chat`, `/book`, and `/contact` on page refresh.
+
+## Hosting Frontend on Cloudflare Pages + Backend on Render
+
+If you host `client/dist` separately on Cloudflare Pages (`*.pages.dev`), set `VITE_API_URL=https://<your-render-service>.onrender.com` in Cloudflare Pages Environment Variables so `/api/*` requests go to your Express backend instead of Cloudflare Pages static hosting.

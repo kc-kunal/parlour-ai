@@ -13,7 +13,7 @@ const __dirname = path.dirname(__filename);
 function loadServiceAccount() {
   if (config.firebaseServiceAccountBase64) {
     const decodedJson = Buffer.from(config.firebaseServiceAccountBase64, 'base64').toString('utf8');
-    return JSON.parse(decodedJson);
+    return { source: 'BASE64 env', serviceAccount: JSON.parse(decodedJson) };
   }
 
   const credPath = config.googleApplicationCredentials;
@@ -27,13 +27,19 @@ function loadServiceAccount() {
   const resolvedPath = fs.existsSync(serverRelativePath) ? serverRelativePath : cwdRelativePath;
 
   const rawJson = fs.readFileSync(resolvedPath, 'utf8');
-  return JSON.parse(rawJson);
+  return { source: 'key file', serviceAccount: JSON.parse(rawJson) };
 }
 
-// Sirf ek baar Firebase app initialize karta hai
+// Sirf ek baar Firebase app initialize karta hai aur source + project_id log karta hai
 if (getApps().length === 0) {
-  const serviceAccount = loadServiceAccount();
-  initializeApp({ credential: cert(serviceAccount) });
+  try {
+    const { source, serviceAccount } = loadServiceAccount();
+    initializeApp({ credential: cert(serviceAccount) });
+    console.log(`Firebase credential source: ${source}, project_id: ${serviceAccount.project_id}`);
+  } catch (error) {
+    console.error('Firebase init failed:', error.message);
+    throw error;
+  }
 }
 
 const db = getFirestore();

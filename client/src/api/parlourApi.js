@@ -1,6 +1,26 @@
 // Backend API calls aur localStorage customer profile helpers
 
 const CUSTOMER_KEY = 'parlour_customer';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
+// Relative API path ko VITE_API_URL ke saath jodta hai
+export function buildApiUrl(path) {
+  return `${API_BASE}${path}`;
+}
+
+// Response JSON hai ya HTML fallback (jaise static host par) check karke parse karta hai
+export async function parseApiJson(response, defaultError) {
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('Backend server se JSON response nahi mila. Kripya API URL check karein.');
+  }
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || defaultError);
+  }
+  return data;
+}
 
 // Saved customer profile ko localStorage se safely padhta hai
 export function getSavedCustomer() {
@@ -28,77 +48,40 @@ export function saveCustomer(customer) {
 
 // Parlour ki public settings aur isOpenNow status server se laata hai
 export async function fetchPublicSettings() {
-  const response = await fetch('/api/settings/public');
-  if (!response.ok) {
-    throw new Error('Parlour details abhi load nahi ho payi.');
-  }
-  return await response.json();
+  const response = await fetch(buildApiUrl('/api/settings/public'));
+  return await parseApiJson(response, 'Parlour details abhi load nahi ho payi.');
 }
 
 // Active services list server se laata hai
 export async function fetchServices() {
-  const response = await fetch('/api/services');
-  if (!response.ok) {
-    throw new Error('Services list load nahi ho payi, dobara try karein.');
-  }
-  const data = await response.json();
+  const response = await fetch(buildApiUrl('/api/services'));
+  const data = await parseApiJson(response, 'Services list load nahi ho payi, dobara try karein.');
   return data.services || [];
 }
 
 // Selected date aur service ke available slots laata hai
 export async function fetchAvailableSlots(date, serviceId) {
   const query = new URLSearchParams({ date, serviceId }).toString();
-  const response = await fetch(`/api/slots?${query}`);
-  if (!response.ok) {
-    throw new Error('Slots load nahi ho paye, thodi der me try karein.');
-  }
-  return await response.json();
+  const response = await fetch(buildApiUrl(`/api/slots?${query}`));
+  return await parseApiJson(response, 'Slots load nahi ho paye, thodi der me try karein.');
 }
 
 // Nayi appointment /api/book par save karta hai
 export async function createBooking(payload) {
-  const response = await fetch('/api/book', {
+  const response = await fetch(buildApiUrl('/api/book'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || 'Booking nahi ho payi, dobara try karein.');
-  }
-  return data;
+  return await parseApiJson(response, 'Booking nahi ho payi, dobara try karein.');
 }
 
 // AI chat ke liye customer ka phone, name aur message bhejta hai
 export async function sendChatMessage({ phone, name, message }) {
-  const response = await fetch('/api/chat', {
+  const response = await fetch(buildApiUrl('/api/chat'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phone, name, message }),
   });
-  if (!response.ok) {
-    throw new Error('Priya se abhi connect nahi ho paya.');
-  }
-  return await response.json();
-}
-
-// Owner dashboard ke liye saari bookings laata hai
-export async function fetchBookings(ownerPin) {
-  const response = await fetch('/api/bookings', {
-    headers: { 'x-owner-pin': ownerPin },
-  });
-  if (!response.ok) {
-    throw new Error('Bookings load nahi ho payi.');
-  }
-  return await response.json();
-}
-
-// Owner PIN verify karta hai dashboard unlock karne ke liye
-export async function verifyOwnerPin(pin) {
-  const response = await fetch('/api/owner/verify', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pin }),
-  });
-  return response.ok;
+  return await parseApiJson(response, 'Priya se abhi connect nahi ho paya.');
 }
